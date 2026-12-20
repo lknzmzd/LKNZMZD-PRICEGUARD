@@ -1,0 +1,9 @@
+node_modules/
+dist/
+preview/
+test-results/
+playwright-report/
+*.zip
+!downloads/PriceGuard-Chrome.zip
+.DS_Store
+tools/
