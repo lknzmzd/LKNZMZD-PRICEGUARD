@@ -5,12 +5,14 @@ import { type Product, domain, safeUrl } from './model'
 import { collect, extract, type Offer } from './extract'
 import { call, openWatch } from './bridge'
 import { Brand, Entry } from './forms'
+import { SITE, beginConnection } from './site'
 import './style.css'
 
 async function detect() {
   const [tab] = await chrome.tabs.query({ currentWindow: true, active: true })
   if (tab.id === undefined || !tab.url || !/^https?:/.test(tab.url))
     throw Error('Open a product page to add it, or add a link from your watchlist.')
+  if (new URL(tab.url).origin === SITE) return null
   const url = safeUrl(tab.url)
   const [{ result }] = await chrome.scripting.executeScript({
     target: { tabId: tab.id },
@@ -41,10 +43,14 @@ function Popup() {
     thumbnail?: string
     warning: string
   }>()
+  const [isWebsite, setWebsite] = useState(false)
   const [error, setError] = useState(''),
     [saved, setSaved] = useState('')
   useEffect(() => {
-    detect().then(setData, (e) => setError(e.message))
+    detect().then(
+      (result) => (result ? setData(result) : setWebsite(true)),
+      (e) => setError(e.message),
+    )
   }, [])
   return (
     <div className="popup">
@@ -54,7 +60,24 @@ function Popup() {
           Watchlist <ArrowUpRight size={16} />
         </button>
       </div>
-      {saved || error ? (
+      {isWebsite && !error ? (
+        <div className="welcome">
+          <CircleCheck />
+          <h2>Connect PriceGuard</h2>
+          <p>
+            Open your watchlist, alerts and settings from this website. The website cannot read your
+            shopping history.
+          </p>
+          <button
+            className="primary"
+            onClick={() =>
+              beginConnection().catch(() => setError('Reopen the extension to connect.'))
+            }
+          >
+            Connect website
+          </button>
+        </div>
+      ) : saved || error ? (
         <div className="welcome">
           {saved ? <CircleCheck /> : <ShoppingBag />}
           <h2>{saved ? 'Saved to watchlist' : 'Track a product'}</h2>

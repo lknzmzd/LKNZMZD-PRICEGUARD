@@ -1,3 +1,4 @@
+import './websiteWorker'
 import {
   change,
   empty,

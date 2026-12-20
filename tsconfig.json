@@ -6,5 +6,5 @@
     "noEmit": true, "skipLibCheck": true, "types": ["node","chrome","vite/client"],
     "noUnusedLocals": true, "noUnusedParameters": true
   },
-  "include": ["src", "scripts", "tests", "*.ts"]
+  "include": ["src", "website", "scripts", "tests", "*.ts"]
 }

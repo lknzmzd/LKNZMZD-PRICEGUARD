@@ -1,10 +1,19 @@
 # 06 · LKNZMZD PriceGuard
 
-PriceGuard 1.1.0 is a Manifest V3 extension for desktop Chrome 120 and later. It tracks individual product links, compares discounts with recorded prices, calculates delivery-inclusive totals and sends price-drop alerts. Your watchlist stays in this Chrome profile. The optional online features work independently of each other.
+PriceGuard 1.2.0 is a Manifest V3 extension for desktop Chrome 120 and later. It tracks individual product links, compares discounts with recorded prices, calculates delivery-inclusive totals and sends price-drop alerts. Your watchlist stays in this Chrome profile. The optional online features work independently of each other.
 
 [Chrome ZIP](downloads/PriceGuard-Chrome.zip) · [Interactive demo](downloads/PriceGuard-Demo.html) · [SHA-256 checksums](downloads/SHA256SUMS) · [Privacy](PRIVACY.md)
 
-## New in 1.1.0
+[Cloudflare setup guide](CLOUDFLARE.md) · [Website ZIP](downloads/PriceGuard-Cloudflare.zip)
+
+## New in 1.2.0
+
+- Publish a responsive PriceGuard website on Cloudflare. It includes a working demo, delivery calculator, interactive example chart, installation help, extension download and privacy page.
+- After deployment at **priceguard.lknzmzd.com**, open the PriceGuard toolbar menu on the homepage. Click **Connect website** and confirm in the new tab within five minutes. You can also start from **Watchlist → Settings → Website shortcuts**.
+- Use the four website buttons to open the watchlist, add-product form, alerts and settings in desktop Chrome. Saved items and history stay in the extension. Revoke access from either side. The preview URLs support the demo, calculator and downloads.
+- Website publication and updating an unpacked Chrome installation are separate operations. See [Cloudflare setup and verification](CLOUDFLARE.md) and [upgrade instructions](#back-up-or-upgrade-an-installation).
+
+## Features introduced in 1.1.0
 
 - Switch **Price history** between **Item** and **Delivered**. A dashed line marks your target total. Unknown delivery costs create gaps and stay out of the delivered statistics.
 - When a product gets cheaper but shipping cancels the saving, PriceGuard shows the change in each cost and flags the product under **Needs review**.
@@ -68,7 +77,8 @@ npm run check
 | `npm run dev` | Opens the interactive sample in Vite |
 | `npm test` | Runs the pricing, extraction, URL and import tests |
 | `npm run build` | Checks types, renders icons, writes the extension to `dist/`, the portable demo to `preview/` and the optional collector to `tools/` |
-| `npm run test:browser` | Tests the built demo, popup, worker, dashboard, catalog collector and extension installation |
+| `npm run build:web` | Builds the extension and static site, creates the offline website preview and packages the Cloudflare ZIP |
+| `npm run test:browser` | After building the website, tests the demo, popup, worker, dashboard, catalog collector, website and extension installation |
 | `npm run check` | Runs all three verification steps in order |
 | `npm run package` | Rebuilds the Chrome ZIP, portable demo and checksums inside **downloads/** |
 
@@ -83,7 +93,9 @@ To create the Chrome ZIP, archive the contents of **dist/** so that **manifest.j
 - **src/worker.ts** coordinates alarms, store access, serialized storage changes and Chrome notifications.
 - **src/popup.tsx**, **src/dashboard.tsx**, **src/forms.tsx** and **src/Chart.tsx** implement the browser UI.
 - **src/feed.ts** and **scripts/catalog.ts** handle the optional history catalog.
-- **src/demo.tsx** and **src/art.tsx** provide sample data and illustrations for the portable demo only.
+- **src/demo.tsx** and **src/art.tsx** provide sample data and illustrations for the demo and website.
+- **src/site.ts**, **src/websiteWorker.ts** and **src/SiteSettings.tsx** manage the optional website connection.
+- **website/** contains the public page, styles, browser code and headers. **scripts/site.mjs** builds the Cloudflare assets.
 - **NOTICES.txt** contains bundled dependency licenses.
 
 Chrome developer references cover [temporary page access](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), [permissions](https://developer.chrome.com/docs/extensions/reference/api/permissions), [extension network requests](https://developer.chrome.com/docs/extensions/develop/concepts/network-requests), [alarms](https://developer.chrome.com/docs/extensions/reference/api/alarms) and [notifications](https://developer.chrome.com/docs/extensions/reference/api/notifications).

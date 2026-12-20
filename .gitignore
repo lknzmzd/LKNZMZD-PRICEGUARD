@@ -7,3 +7,7 @@ playwright-report/
 !downloads/PriceGuard-Chrome.zip
 .DS_Store
 tools/
+
+site-dist/
+.wrangler/
+!downloads/PriceGuard-Cloudflare.zip

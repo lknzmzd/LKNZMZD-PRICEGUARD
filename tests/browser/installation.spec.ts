@@ -1,3 +1,5 @@
+import { serveWebsite } from './serveWebsite'
+import { SITE } from '../../src/site'
 import { test, expect, chromium } from '@playwright/test'
 import { resolve } from 'node:path'
 test('full Chromium loads the unpacked build with a working alarm, worker and persistent watchlist', async () => {
@@ -25,6 +27,32 @@ test('full Chromium loads the unpacked build with a working alarm, worker and pe
     await page.reload()
     await expect(page.locator('.hero')).toContainText('€12.34')
     expect(await sw.evaluate(async () => !!(await chrome.alarms.get('pg:check')))).toBe(true)
+    expect(await sw.evaluate(async () => (await chrome.permissions.getAll()).origins)).toEqual([])
+
+    await serveWebsite(ctx)
+    await page.locator('nav').getByText('Settings').click()
+    const connecting = ctx.waitForEvent('page')
+    await page.getByText('Connect website', { exact: true }).click()
+    const site = await connecting
+    await expect(site.locator('#confirm')).toBeVisible()
+    await expect(site).toHaveURL(SITE + '/')
+    await site.locator('#confirm').click()
+    await expect(site.locator('#status')).toContainText('Connected')
+    expect(await site.evaluate(() => JSON.stringify(localStorage))).not.toContain('Test product')
+    const opening = ctx.waitForEvent('page')
+    await site.locator('.tile[data-open="add"]').click()
+    const launched = await opening
+    await expect(launched).toHaveURL(new URL('/index.html?view=add', base).href)
+    await expect(launched.getByLabel('Product name')).toHaveValue('')
+    await launched.close()
+    await site.bringToFront()
+    await site.locator('#status').click()
+    await site.locator('#unlink').click()
+    await expect(site.locator('#status')).toContainText('Connect extension')
+    await expect(page.getByText('Connect website', { exact: true })).toBeVisible()
+    expect(
+      await sw.evaluate(async () => (await chrome.storage.local.get('siteAccess')).siteAccess),
+    ).toBeUndefined()
     expect(await sw.evaluate(async () => (await chrome.permissions.getAll()).origins)).toEqual([])
   } finally {
     await ctx.close()

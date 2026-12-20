@@ -51,6 +51,7 @@ import { Brand, Entry, Modal, Switch, Target } from './forms'
 import { Chart } from './Chart'
 import { Backup } from './Backup'
 import { saveLocal, historyCSV } from './transfer'
+import { SiteSettings } from './SiteSettings'
 import './style.css'
 
 type Action = Command | { type: 'reset' } | { type: 'drop'; id: string }
@@ -176,8 +177,11 @@ export function Dashboard({ initial, send, Art }: Props) {
       initial.products[0]?.id ||
       '',
   )
-  const [view, setView] = useState<View>('Watchlist'),
-    [dialog, setDialog] = useState<Dialog>(null)
+  const launch = demo ? null : new URLSearchParams(location.search).get('view')
+  const [view, setView] = useState<View>(
+      launch === 'alerts' ? 'Alerts' : launch === 'settings' ? 'Settings' : 'Watchlist',
+    ),
+    [dialog, setDialog] = useState<Dialog>(launch === 'add' ? 'add' : null)
   const [search, setSearch] = useState(''),
     [filter, setFilter] = useState<Filter>('All products')
   const [menu, setMenu] = useState(false),
@@ -822,6 +826,7 @@ export function Dashboard({ initial, send, Art }: Props) {
                   ))}
                 </select>
               </div>
+              {!demo && <SiteSettings />}
               <Backup
                 state={state}
                 importFile={async (raw) => {
@@ -862,7 +867,7 @@ export function Dashboard({ initial, send, Art }: Props) {
               ? 'Interactive demo · Sample prices only'
               : 'Private watchlist · Stored on this device'}
           </span>
-          <span>LKNZMZD PriceGuard · v1.1.0</span>
+          <span>LKNZMZD PriceGuard · v1.2.0</span>
         </footer>
       </main>
       {dialog && (

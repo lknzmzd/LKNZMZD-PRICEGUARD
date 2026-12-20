@@ -113,6 +113,7 @@ async function mount(page) {
         runtime: {
           id: 'priceguard',
           onMessage: event(),
+          onMessageExternal: event(),
           onInstalled: event(),
           onStartup: event(),
           getURL: (path) => base + path,

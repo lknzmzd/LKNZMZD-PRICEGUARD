@@ -14,7 +14,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run check
-      - run: node scripts/package.mjs
+      - run: npx --yes wrangler@4.176.0 deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: 'false'
       - uses: actions/upload-artifact@v4
         with:
           name: PriceGuard-Chrome
@@ -23,3 +25,7 @@ jobs:
         with:
           name: PriceGuard-Demo
           path: preview/PriceGuard-Demo.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PriceGuard-Cloudflare
+          path: site-dist/
