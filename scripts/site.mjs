@@ -27,7 +27,7 @@ await build({
 const { site, subpage } = require(template)
 const home = site(version)
 const privacy = subpage('Privacy', marked.parse(await readFile('PRIVACY.md', 'utf8')))
-await write('index.html', home)
+await write('index.html', lknzmzdPublicSeo(home))
 await write('privacy/index.html', privacy)
 await write(
   '404.html',
@@ -79,7 +79,8 @@ await write(
     .replace('<style>' + css + '</style>', '<link rel="stylesheet" href="/demo/app.css">')
     .replace('<body>', '<body><a class="homeLink" href="/">← Back to PriceGuard</a>'),
 )
-await write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /downloads/\n')
+await write('robots.txt', "User-agent: *\nAllow: /\nDisallow: /downloads/\nSitemap: https://priceguard.lknzmzd.com/sitemap.xml\n")
+await write('sitemap.xml', "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>https://priceguard.lknzmzd.com/</loc></url>\n</urlset>\n")
 const packed = {}
 for (const path of (await readdir(folder, { recursive: true })).sort()) {
   if (!(await stat(folder + '/' + path)).isFile()) continue
@@ -146,3 +147,13 @@ const embedded = merged.replace(
 )
 await writeFile('preview/PriceGuard-Website.html', embedded)
 console.log('Cloudflare website ready in ' + folder + ' · ' + Object.keys(packed).length + ' files')
+
+
+// Public homepage metadata; never applied to demo, private, or workspace routes.
+function lknzmzdPublicSeo(html) {
+  const head = html.split(/<\/head>/i)[0];
+  const tags = [["name","author","Ilkin Azimzade"],["name","description","Track product prices, compare delivery costs, and get price-drop alerts. A LKNZMZD project by Ilkin Azimzade."],["property","og:type","website"],["property","og:site_name","LKNZMZD"],["property","og:title","LKNZMZD PriceGuard"],["property","og:description","Track product prices, compare delivery costs, and get price-drop alerts. A LKNZMZD project by Ilkin Azimzade."],["property","og:url","https://priceguard.lknzmzd.com/"],["name","twitter:card","summary"],["name","twitter:title","LKNZMZD PriceGuard"],["name","twitter:description","Track product prices, compare delivery costs, and get price-drop alerts. A LKNZMZD project by Ilkin Azimzade."]];
+  const additions = tags.filter(([key, name]) => !new RegExp('\\b' + key + '\\s*=\\s*["\\\']' + name + '["\\\']', 'i').test(head)).map(([key, name, value]) => '<meta ' + key + '="' + name + '" content="' + value + '">');
+  if (!/\brel\s*=\s*["']canonical["']/i.test(head)) additions.push("<link rel=\"canonical\" href=\"https://priceguard.lknzmzd.com/\">");
+  return html.replace(/<\/head>/i, () => additions.join('\n') + '\n</head>');
+}
